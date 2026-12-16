@@ -42,18 +42,51 @@ const person = {
   url: absolute('/'),
   sameAs: Object.values(socials),
 };
-const structured =
-  section === 'case'
-    ? {
-        '@type': 'CreativeWork',
-        name: project?.titulo[lang],
-        description: desc,
-        inLanguage: lang,
-        image,
-        url: canonical,
-        creator: person,
-      }
-    : person;
+const language = lang === 'pt' ? 'pt-BR' : 'en-GB';
+const website = {
+  '@type': 'WebSite',
+  '@id': absolute('/#website'),
+  url: absolute('/'),
+  name: 'Isabelly Lima',
+  inLanguage: ['pt-BR', 'en-GB'],
+  publisher: { '@id': person['@id'] },
+};
+const trail = [
+  { name: t.home, item: absolute(pathFor(lang, 'home')) },
+  ...(section === 'case' ? [{ name: t.work, item: absolute(pathFor(lang, 'work')) }] : []),
+  { name: pageName, item: canonical },
+];
+const structured = {
+  '@graph': [
+    person,
+    website,
+    ...(section === 'case'
+      ? [
+          {
+            '@type': 'CreativeWork',
+            name: project?.titulo[lang],
+            description: desc,
+            inLanguage: language,
+            image,
+            url: canonical,
+            creator: { '@id': person['@id'] },
+          },
+        ]
+      : []),
+    ...(section === 'home' || section === 'error'
+      ? []
+      : [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: trail.map((crumb, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              ...crumb,
+            })),
+          },
+        ]),
+  ],
+};
 ---
 
 <!doctype html>
